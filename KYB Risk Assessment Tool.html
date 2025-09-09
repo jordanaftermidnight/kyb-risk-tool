@@ -120,6 +120,18 @@
             background: #b91c1c;
         }
 
+        .auto-block-badge {
+            background: #dc2626;
+            color: white;
+            font-size: 0.7em;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
         .risk-options {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -135,7 +147,10 @@
         }
 
         .risk-option label {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             padding: 12px 20px;
             border: 2px solid #e2e8f0;
             border-radius: 10px;
@@ -143,6 +158,7 @@
             text-align: center;
             transition: all 0.3s ease;
             font-weight: 500;
+            min-height: 80px;
         }
 
         .risk-option label:hover {
@@ -905,15 +921,15 @@
                 sow_wallet_data: 'Minor issues identified'
             },
             high: {
-                jurisdiction_company: 'High-risk jurisdiction - AUTOMATIC BLOCK',
-                director_ubo_citizenship: 'High-risk citizenship - AUTOMATIC BLOCK',
-                company_age: 'Less than 1 year - AUTOMATIC BLOCK',
-                legal_structure_aml: 'Above 2-tier, no AML - AUTOMATIC BLOCK',
+                jurisdiction_company: 'High-risk jurisdiction',
+                director_ubo_citizenship: 'High-risk citizenship',
+                company_age: 'Less than 1 year',
+                legal_structure_aml: 'Above 2-tier, no AML',
                 delivery_channel: 'Major issues identified',
                 product_data: 'Major issues identified',
                 osint_pep_sanctions: 'Major issues identified',
                 trade_volume: 'Above 200K USD per year',
-                sow_wallet_data: 'Major issues identified - AUTOMATIC BLOCK'
+                sow_wallet_data: 'Major issues identified'
             }
         };
 
@@ -950,7 +966,8 @@
                         <div class="risk-option high-risk">
                             <input type="radio" id="${key}_high" name="${key}" value="high" onchange="updateProgress()">
                             <label for="${key}_high">
-                                <strong>High Risk</strong><br>
+                                <strong>High Risk</strong>
+                                ${info.xMarkBlocking ? '<span class="auto-block-badge">AUTOMATIC BLOCK</span>' : ''}<br>
                                 <small>${riskDescriptions.high[key]}</small>
                             </label>
                         </div>
