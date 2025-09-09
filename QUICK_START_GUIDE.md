@@ -1,6 +1,6 @@
 # **KYB Risk Assessment Tool - Quick Start Guide**
 
-**Version:** 1.0 | **For Internal Use Only**  
+**Version:** 1.1 | **For Internal Use Only**  
 **Developer:** Jordan After Midnight | **Product Owner:** George Dorochov  
 
 ---

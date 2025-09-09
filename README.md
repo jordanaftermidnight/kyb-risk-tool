@@ -1,6 +1,6 @@
 # KYB Risk Assessment Tool
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Developer:** Jordan After Midnight  
 **Product Owner:** George Dorochov  
 **Status:** Internal Use Only
