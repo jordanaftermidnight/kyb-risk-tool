@@ -12,9 +12,11 @@ The KYB Risk Assessment Tool is a comprehensive web-based application designed f
 ## Features
 
 ### Core Assessment
-- **10 Risk Criteria Evaluation**: Comprehensive assessment covering jurisdiction, citizenship, company age, legal structure, licensing, delivery channels, products, OSINT findings, trade volume, and source of wealth
-- **Automated Risk Scoring**: Three-tier scoring system (Low/Medium/High) with weighted calculations
-- **Blocking Logic**: Automatic rejection triggers for high-risk factors in critical areas
+- **9 Risk Criteria Evaluation**: Comprehensive assessment covering jurisdiction, citizenship, company age, legal structure, delivery channels, products, OSINT findings, trade volume, and source of wealth
+- **X-Mark Blocking System**: Immediate rejection for high-risk selections in critical blocking criteria
+- **Assessment Starting Levels**: Choose between Low Risk or Medium Risk baseline scoring
+- **Real-Time Calculation Status**: Live progress tracking with percentage and status updates
+- **Automated Risk Scoring**: Three-tier scoring system (Low/Medium/High) with baseline adjustments
 - **Monitoring Integration**: Ongoing monitoring scores for fraud alerts, volume controls, and PEP/sanctions issues
 
 ### Technical Capabilities
@@ -89,13 +91,15 @@ KYB-Risk-Assessment-tool/
 - **11-16 points**: Medium Risk (Flat rate: 11)
 - **17+ points**: High Risk (Flat rate: 17)
 
-### Blocking Criteria
-High-risk selections in these areas trigger automatic rejection:
+### X-Mark Blocking Criteria
+High-risk selections in these areas trigger immediate automatic rejection:
 1. Jurisdiction of Company
-2. Director/UBO Citizenship
-3. Legal Structure & AML Status
-4. Licensing Status
+2. Director/UBO Citizenship  
+3. Age of Company
+4. Legal Structure & AML Status
 5. SOW and Wallet Data
+
+**Note**: These criteria have X-marks indicating they will block assessment if set to High Risk.
 
 ### Monitoring Thresholds
 - Fraud/KYT Alerts: 1 point each
@@ -112,6 +116,7 @@ Run the comprehensive test suite:
 - `error_handling_test.js` - Error handling verification
 
 ### Version History
+- **v1.1** (September 2025) - Risk Control Matrix improvements: X-mark blocking, assessment starting levels, calculation status display, removed licensing criteria
 - **v1.0** (September 2025) - Initial release with full assessment capability
 
 ## Support

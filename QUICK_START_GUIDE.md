@@ -22,18 +22,23 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 - **Client/Company Name**: Enter the business being assessed
 - **Assessment conducted by**: Enter your name
 
-### **Step 3: Complete Risk Assessment**
-- Work through all 10 risk criteria  
-- Select Low, Medium, or High risk for each
-- Progress bar shows your completion status
-- **Note**: Red "Blocking" criteria will trigger automatic rejection if set to High
+### **Step 3: Choose Assessment Starting Level**
+- Select "Start from Low Risk" or "Start from Medium Risk"
+- Medium risk adds +5 baseline points to final score
+- **Note**: High-risk jurisdictions are automatically blocked
 
-### **Step 4: Add Monitoring Data (Optional)**
+### **Step 4: Complete Risk Assessment**
+- Work through all 9 risk criteria  
+- Select Low, Medium, or High risk for each
+- Progress bar and calculation status show your completion
+- **Critical**: X-mark criteria trigger immediate blocking if set to High Risk
+
+### **Step 5: Add Monitoring Data (Optional)**
 - **Fraud/KYT Alerts**: Number of alerts generated
 - **Volume Control Issues**: Trade volume problems  
 - **PEP/Sanctions**: Political/sanctions issues
 
-### **Step 5: Calculate Results**
+### **Step 6: Calculate Results**
 - Click "Calculate Risk Assessment"
 - View comprehensive results with recommendation
 - Export as JSON, Print, or Copy results
