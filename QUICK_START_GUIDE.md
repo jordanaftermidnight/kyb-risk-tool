@@ -31,7 +31,7 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 - Work through all 9 risk criteria  
 - Select Low, Medium, or High risk for each
 - Progress bar and calculation status show your completion
-- **Critical**: X-mark criteria trigger immediate blocking if set to High Risk
+- **Critical**: Critical criteria trigger immediate blocking if set to High Risk
 
 ### **Step 5: Add Monitoring Data (Optional)**
 - **Fraud/KYT Alerts**: Number of alerts generated
@@ -47,19 +47,18 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 
 ## **Understanding Risk Criteria**
 
-### **BLOCKING CRITERIA** (Auto-reject if HIGH risk)
+### **CRITICAL CRITERIA** (Auto-reject if HIGH risk)
 1. **Jurisdiction of Company** - Based on VQF risk table
 2. **Director/UBO Citizenship** - Passport/ID verification  
-3. **Legal Structure & AML** - Corporate complexity
-4. **Licensing Status** - Regulatory compliance
+3. **Age of Company** - Registry incorporation date
+4. **Legal Structure & AML** - Corporate complexity
 5. **SOW and Wallet Data** - Source of wealth verification
 
-### **NON-BLOCKING CRITERIA** (Scoring only)
-6. **Company Age** - Registry incorporation date
-7. **Delivery Channel** - Website/app security
-8. **Product Data** - Business type compatibility
-9. **OSINT & PEP/Sanctions** - Background screening
-10. **Expected Trade Volume** - Annual transaction volume
+### **STANDARD CRITERIA** (Scoring only)
+6. **Delivery Channel** - Website/app security
+7. **Product Data** - Business type compatibility
+8. **OSINT & PEP/Sanctions** - Background screening
+9. **Expected Trade Volume** - Annual transaction volume
 
 ---
 
@@ -88,7 +87,7 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 | Risk Level | Monitoring | Blocking Issues | Recommendation |
 |------------|------------|-----------------|----------------|
 | Any | 25+ points | Any | **REJECT/BLOCK** |
-| Any | Any | High blocking criteria | **REJECT/BLOCK** |
+| Any | Any | High critical criteria | **REJECT/BLOCK** |
 | High | <25 points | None | **ENHANCED DUE DILIGENCE** |
 | Medium | <25 points | None | **STANDARD DUE DILIGENCE** |
 | Low | <25 points | None | **SIMPLIFIED DUE DILIGENCE** |

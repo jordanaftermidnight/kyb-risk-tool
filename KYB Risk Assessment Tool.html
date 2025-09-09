@@ -120,17 +120,6 @@
             background: #b91c1c;
         }
 
-        .auto-block-badge {
-            background: #dc2626;
-            color: white;
-            font-size: 0.7em;
-            font-weight: 600;
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-left: 6px;
-            white-space: nowrap;
-            vertical-align: middle;
-        }
 
         .risk-options {
             display: grid;
@@ -946,7 +935,7 @@
                             <div class="criterion-title">${info.name}</div>
                             <div style="font-size: 0.9em; color: #6b7280; margin-top: 5px;">${info.description}</div>
                         </div>
-                        ${info.blocking ? '<span class="blocking-badge">Blocking</span>' : ''}
+                        ${info.blocking ? '<span class="blocking-badge">Critical</span>' : ''}
                     </div>
                     <div class="risk-options">
                         <div class="risk-option low-risk">
@@ -966,8 +955,7 @@
                         <div class="risk-option high-risk">
                             <input type="radio" id="${key}_high" name="${key}" value="high" onchange="updateProgress()">
                             <label for="${key}_high">
-                                <strong>High Risk</strong>
-                                ${info.xMarkBlocking ? '<span class="auto-block-badge">AUTOMATIC BLOCK</span>' : ''}<br>
+                                <strong>High Risk</strong><br>
                                 <small>${riskDescriptions.high[key]}</small>
                             </label>
                         </div>
