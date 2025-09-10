@@ -775,6 +775,10 @@
                             <input type="radio" name="startingLevel" value="medium" onchange="updateStartingLevel()">
                             <span>Start from Medium Risk</span>
                         </label>
+                        <label class="level-option">
+                            <input type="radio" name="startingLevel" value="high" onchange="updateStartingLevel()">
+                            <span>Start from High Risk</span>
+                        </label>
                     </div>
                 </div>
                 <div class="calculation-status">
@@ -976,27 +980,40 @@
             
             // Display immediate rejection modal
             showModal(`Assessment REJECTED`, 
-                `This assessment has been rejected due to ${criterionName} criteria.`, 
+                `This assessment has been rejected due to HIGH RISK selection in: ${criterionName}. This is a Critical criterion that requires immediate rejection.`, 
                 'error');
             
             // Update calculation status to show rejection
             updateCalculationStatus(100, `REJECTED - ${criterionName}`, 'blocked');
+            
+            // Display rejection results
+            displayRejectedResults(criterionName);
             
             // Disable the calculate button and form
             const calculateBtn = document.querySelector('.calculate-btn');
             if (calculateBtn) {
                 calculateBtn.disabled = true;
                 calculateBtn.textContent = 'Assessment REJECTED';
-                calculateBtn.style.background = '#6b7280';
+                calculateBtn.style.background = '#dc3545';
+                calculateBtn.style.cursor = 'not-allowed';
             }
             
             // Disable all form inputs
-            const inputs = document.querySelectorAll('input[type="radio"]');
-            inputs.forEach(input => input.disabled = true);
+            const inputs = document.querySelectorAll('input[type="radio"], input[type="number"], input[type="text"]');
+            inputs.forEach(input => {
+                input.disabled = true;
+                if (input.type === 'radio' || input.type === 'checkbox') {
+                    input.style.opacity = '0.5';
+                }
+            });
             
             // Disable all reject buttons
             const rejectButtons = document.querySelectorAll('.reject-btn');
-            rejectButtons.forEach(btn => btn.disabled = true);
+            rejectButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
         }
 
         function updateProgress() {
@@ -1011,7 +1028,9 @@
             // Calculate current score and risk level
             let initialScore = 0;
             const startingLevel = document.querySelector('input[name="startingLevel"]:checked')?.value || 'low';
-            const baseScore = startingLevel === 'medium' ? 5 : 0;
+            let baseScore = 0;
+            if (startingLevel === 'medium') baseScore = 11;
+            else if (startingLevel === 'high') baseScore = 17;
             initialScore = baseScore;
             
             // Add scores for answered criteria
@@ -1038,7 +1057,8 @@
             let riskLevel = '';
             if (initialScore <= 10) riskLevel = 'Low Risk';
             else if (initialScore <= 16) riskLevel = 'Medium Risk';
-            else riskLevel = 'High Risk';
+            else if (initialScore <= 25) riskLevel = 'High Risk';
+            else riskLevel = 'Critical Risk';
             
             // Update calculation status based on progress
             if (answeredCriteria === 0) {
@@ -1196,6 +1216,65 @@
             }
         }
 
+        function exportRejectedResults(clientName, assessmentBy, criterionName) {
+            const results = {
+                client_name: clientName,
+                assessment_by: assessmentBy,
+                assessment_date: new Date().toISOString(),
+                status: 'REJECTED',
+                recommendation: 'REJECT APPLICATION',
+                rejection_reason: `HIGH RISK selection in Critical criterion: ${criterionName}`,
+                rejected_criterion: criterionName,
+                critical_criteria: [
+                    'Jurisdiction of Company',
+                    'Director/UBO Citizenship', 
+                    'Age of Company',
+                    'Legal Structure & AML Status',
+                    'SOW and Wallet Data'
+                ],
+                final_decision: 'Application rejected - Critical criterion violation'
+            };
+            
+            const jsonData = JSON.stringify(results, null, 2);
+            const blob = new Blob([jsonData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `KYB_Rejection_${clientName.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().getFullYear()}_${String(new Date().getMonth() + 1).padStart(2, '0')}_${String(new Date().getDate()).padStart(2, '0')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function copyRejectedResults(clientName, assessmentBy, criterionName) {
+            const results = {
+                client_name: clientName,
+                assessment_by: assessmentBy,
+                assessment_date: new Date().toISOString(),
+                status: 'REJECTED',
+                recommendation: 'REJECT APPLICATION',
+                rejection_reason: `HIGH RISK selection in Critical criterion: ${criterionName}`,
+                rejected_criterion: criterionName,
+                final_decision: 'Application rejected - Critical criterion violation'
+            };
+            
+            const textResults = JSON.stringify(results, null, 2);
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textResults).then(() => {
+                    alert('Rejection results copied to clipboard!');
+                });
+            } else {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = textResults;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Rejection results copied to clipboard!');
+            }
+        }
+
         // Enhanced Input Validation & Security
         function validateInputs() {
             const clientName = document.getElementById('clientName').value.trim();
@@ -1298,7 +1377,9 @@
             let blockingIssues = [];
             
             // Calculate score with starting level baseline
-            const baseScore = startingLevel === 'medium' ? 5 : 0;
+            let baseScore = 0;
+            if (startingLevel === 'medium') baseScore = 11;
+            else if (startingLevel === 'high') baseScore = 17;
             initialScore = baseScore;
             
             Object.entries(scores).forEach(([key, level]) => {
@@ -1313,29 +1394,21 @@
             
             updateCalculationStatus(80, 'Determining risk level...', 'calculating');
             
-            // Adjust thresholds based on starting level
+            // Determine risk level based on total score (regardless of starting level)
             let riskLevel, flatRate;
-            if (startingLevel === 'medium') {
-                // Starting from medium: adjust thresholds upward
-                if (initialScore <= 15) {
-                    riskLevel = 'medium';
-                    flatRate = 11;
-                } else {
-                    riskLevel = 'high';
-                    flatRate = 17;
-                }
+            if (initialScore <= 10) {
+                riskLevel = 'low';
+                flatRate = 10;
+            } else if (initialScore <= 16) {
+                riskLevel = 'medium';
+                flatRate = 11;
+            } else if (initialScore <= 25) {
+                riskLevel = 'high';
+                flatRate = 17;
             } else {
-                // Starting from low: standard thresholds
-                if (initialScore <= 10) {
-                    riskLevel = 'low';
-                    flatRate = 10;
-                } else if (initialScore <= 16) {
-                    riskLevel = 'medium';
-                    flatRate = 11;
-                } else {
-                    riskLevel = 'high';
-                    flatRate = 17;
-                }
+                // Above 25 is automatically blocked
+                riskLevel = 'blocked';
+                flatRate = 25;
             }
             
             updateCalculationStatus(90, 'Processing monitoring data...', 'calculating');
@@ -1399,6 +1472,71 @@
                     color: 'risk-low'
                 };
             }
+        }
+        
+        function displayRejectedResults(criterionName) {
+            const clientName = document.getElementById('clientName').value || 'Unknown Client';
+            const assessmentBy = document.getElementById('assessmentBy').value || 'Anonymous';
+            const assessmentDate = new Date().toLocaleDateString();
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="results-header">
+                    <div class="results-title">KYB Assessment - REJECTED</div>
+                    <div style="color: #6b7280; margin-bottom: 20px;">
+                        Client: <strong>${clientName}</strong> | 
+                        Assessed by: <strong>${assessmentBy}</strong> | 
+                        Date: <strong>${assessmentDate}</strong>
+                    </div>
+                    <div class="risk-score" style="color: #dc2626; font-size: 2.5em;">REJECTED</div>
+                    <div class="risk-level risk-high">CRITICAL CRITERION VIOLATION</div>
+                </div>
+                
+                <div class="warning" style="background: #fef2f2; border-left: 4px solid #dc2626; padding: 20px; margin: 20px 0;">
+                    <h4 style="color: #dc2626; margin: 0 0 15px 0;">🚫 IMMEDIATE REJECTION</h4>
+                    <p style="margin-bottom: 15px; font-size: 1.1em;"><strong>Rejection Reason:</strong></p>
+                    <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #fecaca;">
+                        <p style="margin: 0; font-weight: 600; color: #991b1b;">
+                            HIGH RISK selection detected in Critical criterion: <br>
+                            <span style="font-size: 1.2em; color: #dc2626;">"${criterionName}"</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="recommendation" style="background: #fee2e2; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3 style="color: #dc2626; margin: 0 0 15px 0;">
+                        <span>❌</span>
+                        Final Decision: REJECT APPLICATION
+                    </h3>
+                    <p style="margin-bottom: 15px; color: #374151;"><strong>Critical criteria cannot be set to HIGH RISK</strong></p>
+                    <ul style="color: #374151; margin: 0;">
+                        <li>This assessment is immediately terminated</li>
+                        <li>Client does not meet minimum compliance requirements</li>
+                        <li>No further evaluation possible</li>
+                        <li>Application must be declined</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #f9fafb; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #374151; margin: 0 0 10px 0;">ℹ️ Critical Criteria (Auto-Reject if HIGH):</h4>
+                    <ul style="color: #6b7280; margin: 0; font-size: 0.9em;">
+                        <li>Jurisdiction of Company</li>
+                        <li>Director/UBO Citizenship</li>
+                        <li>Age of Company</li>
+                        <li>Legal Structure & AML Status</li>
+                        <li>SOW and Wallet Data</li>
+                    </ul>
+                </div>
+                
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="window.print()">🖨️ Print Rejection Notice</button>
+                    <button class="export-btn" onclick="exportRejectedResults('${clientName}', '${assessmentBy}', '${criterionName}')">💾 Export Rejection JSON</button>
+                    <button class="export-btn" onclick="copyRejectedResults('${clientName}', '${assessmentBy}', '${criterionName}')">📋 Copy Rejection Details</button>
+                </div>
+            `;
+            
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
         }
         
         function displayResults(results) {
