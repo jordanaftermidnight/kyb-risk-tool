@@ -23,15 +23,18 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 - **Assessment conducted by**: Enter your name
 
 ### **Step 3: Choose Assessment Starting Level**
-- Select "Start from Low Risk" or "Start from Medium Risk"
-- Medium risk adds +5 baseline points to final score
-- **Note**: High-risk jurisdictions are automatically blocked
+- Select "Start from Low Risk", "Start from Medium Risk", or "Start from High Risk"
+- **Low Risk**: 0 baseline points
+- **Medium Risk**: 11 baseline points  
+- **High Risk**: 17 baseline points
+- **Note**: Critical criteria set to HIGH automatically trigger rejection
 
 ### **Step 4: Complete Risk Assessment**
 - Work through all 9 risk criteria  
 - Select Low, Medium, or High risk for each
 - Progress bar and calculation status show your completion
-- **Critical**: Critical criteria trigger immediate blocking if set to High Risk
+- **Critical**: Critical criteria have "Reject" buttons for immediate assessment indication
+- **Reject Button**: Shows what would happen if HIGH risk is selected (displays rejection reason at 100%, form remains active for testing)
 
 ### **Step 5: Add Monitoring Data (Optional)**
 - **Fraud/KYT Alerts**: Number of alerts generated
@@ -72,7 +75,8 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 ### **Risk Levels & Flat Rates**
 - **0-10 points**: LOW risk → Flat rate 10
 - **11-16 points**: MEDIUM risk → Flat rate 11
-- **17+ points**: HIGH risk → Flat rate 17
+- **17-25 points**: HIGH risk → Flat rate 17
+- **25+ points**: Automatic blocking (monitoring threshold)
 
 ### **Monitoring Scoring**
 - **Fraud Alerts**: 1 point each
@@ -203,7 +207,7 @@ The KYB Risk Assessment Tool is a comprehensive, offline-capable web application
 - Clear browser data to remove saved drafts
 
 ### **Version Control**
-- Current version: **1.0**
+- Current version: **1.1**
 - Check with Product Owner for updates
 - Report issues to development team
 

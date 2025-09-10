@@ -89,7 +89,8 @@ KYB-Risk-Assessment-tool/
 ### Risk Levels
 - **0-10 points**: Low Risk (Flat rate: 10)
 - **11-16 points**: Medium Risk (Flat rate: 11)
-- **17+ points**: High Risk (Flat rate: 17)
+- **17-25 points**: High Risk (Flat rate: 17)
+- **25+ points**: Automatic blocking (monitoring threshold)
 
 ### Critical Blocking Criteria
 High-risk selections in these areas trigger immediate automatic rejection:
@@ -116,7 +117,13 @@ Run the comprehensive test suite:
 - `error_handling_test.js` - Error handling verification
 
 ### Version History
-- **v1.1** (September 2025) - Risk Control Matrix improvements: Critical criteria blocking, assessment starting levels, calculation status display, removed licensing criteria
+- **v1.1** (September 2025) - Major enhancements:
+  - Added High Risk starting level option (17-point baseline)
+  - Updated risk scoring ranges: Low 0-10, Medium 11-16, High 17-25
+  - Fixed Reject button functionality (shows rejection reason without disabling form)
+  - Cleaned up terminology: "Critical" criteria with "Reject" buttons
+  - Enhanced calculation status display with real-time updates
+  - Improved button sizing consistency across all risk options
 - **v1.0** (September 2025) - Initial release with full assessment capability
 
 ## Support
