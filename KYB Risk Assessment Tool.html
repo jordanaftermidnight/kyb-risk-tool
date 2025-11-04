@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYB Risk Assessment Tool v1.1 - Internal Use</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .assessment-form {
+            display: grid;
+            gap: 25px;
+        }
+
+        .criterion {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .criterion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .criterion.blocking {
+            border-left: 5px solid #ef4444;
+            background: #fef2f2;
+        }
+
+        .criterion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .criterion-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .blocking-badge {
+            background: #ef4444;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .reject-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+
+        .reject-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .reject-btn:hover {
+            background: #b91c1c;
+        }
+
+
+        .risk-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .risk-option {
+            position: relative;
+        }
+
+        .risk-option input[type="radio"] {
+            display: none;
+        }
+
+        .risk-option label {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            min-height: 80px;
+        }
+
+        .risk-option label:hover {
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .risk-option input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .low-risk label { border-color: #10b981; }
+        .low-risk input:checked + label { background: #10b981; border-color: #10b981; }
+
+        .medium-risk label { border-color: #f59e0b; }
+        .medium-risk input:checked + label { background: #f59e0b; border-color: #f59e0b; }
+
+        .high-risk label { border-color: #ef4444; }
+        .high-risk input:checked + label { background: #ef4444; border-color: #ef4444; }
+
+        .monitoring-section {
+            background: #f1f5f9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .monitoring-header {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .monitoring-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .monitoring-item label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .monitoring-item input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .monitoring-item input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .weight-info {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 30px auto;
+            display: block;
+            min-width: 200px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-title {
+            font-size: 1.8em;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .risk-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .risk-level {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .risk-low { background: #dcfce7; color: #166534; }
+        .risk-medium { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fee2e2; color: #991b1b; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-card h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .recommendation {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .recommendation h3 {
+            color: #1e293b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .recommendation li {
+            padding: 5px 0;
+            color: #374151;
+        }
+
+        .recommendation li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+        }
+
+        .warning {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .warning h4 {
+            color: #991b1b;
+            margin-bottom: 10px;
+        }
+
+        .warning ul {
+            color: #7f1d1d;
+            margin-left: 20px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .export-btn {
+            padding: 10px 25px;
+            border: 1px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .client-info {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .client-info input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        /* Assessment Controls Styles */
+        .assessment-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .level-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .level-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .level-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .level-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .level-option input[type="radio"]:checked + span {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .level-option input[type="radio"]:checked {
+            accent-color: #667eea;
+        }
+
+        .level-note {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #6b7280;
+        }
+
+        .calculation-status {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-percentage {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            text-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        .status-text {
+            font-size: 1.1em;
+            color: #374151;
+            text-align: center;
+            padding: 8px 16px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            min-width: 150px;
+        }
+
+        .status-text.calculating {
+            background: #fef3c7;
+            color: #92400e;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-text.complete {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-text.blocked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #667eea);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .generated-info {
+            background: #e0f2fe;
+            border: 1px solid #0288d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .generated-info h4 {
+            color: #0277bd;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .assessment-controls {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .level-options {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .status-percentage {
+                font-size: 2em;
+            }
+
+            .risk-options {
+                grid-template-columns: 1fr;
+            }
+
+            .reject-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .reject-btn {
+                text-align: center;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .export-buttons {
+                display: none;
+            }
+        }
+
+        /* Enhanced Error Modal Styles */
+        .error-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .error-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .error-title {
+            color: #dc3545;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .error-message {
+            color: #374151;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .error-close {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .error-close:hover {
+            background: #5a67d8;
+        }
+
+        .missing-highlight {
+            border-color: #dc3545 !important;
+            background: #f8d7da !important;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .save-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .save-indicator.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Accessibility Improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: #667eea;
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 0 0 8px 8px;
+            z-index: 1000;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .risk-option label {
+                border-width: 3px;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>KYB Risk Assessment Calculator</h1>
+            <p>Comprehensive Know Your Business risk evaluation tool</p>
+        </div>
+
+        <div class="main-content">
+            <div class="generated-info">
+                <h4>📋 KYB Risk Assessment Tool v1.0</h4>
+                <p><strong>Developed by:</strong> Jordan After Midnight | <strong>Product Owner:</strong> George Dorochov</p>
+                <p><strong>Version:</strong> 1.0 | <strong>Released:</strong> September 09, 2025</p>
+                <p><em>⚠️ For Internal Use Only - Not for Commercial Distribution</em></p>
+            </div>
+
+            <div class="client-info">
+                <h3 style="margin-bottom: 15px; color: #1e293b;">Client Information</h3>
+                <input type="text" id="clientName" placeholder="Client/Company Name" />
+                <input type="text" id="assessmentBy" placeholder="Assessment conducted by" />
+            </div>
+
+            <div class="assessment-controls">
+                <div class="level-selector">
+                    <h3 style="color: #1e293b; margin-bottom: 10px;">Assessment Starting Level</h3>
+                    <div class="level-options">
+                        <label class="level-option">
+                            <input type="radio" name="startingLevel" value="low" checked onchange="updateStartingLevel()">
+                            <span>Start from Low Risk</span>
+                        </label>
+                        <label class="level-option">
+                            <input type="radio" name="startingLevel" value="medium" onchange="updateStartingLevel()">
+                            <span>Start from Medium Risk</span>
+                        </label>
+                        <label class="level-option">
+                            <input type="radio" name="startingLevel" value="high" onchange="updateStartingLevel()">
+                            <span>Start from High Risk</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="calculation-status">
+                    <h3 style="color: #1e293b; margin-bottom: 10px;">Calculation Status</h3>
+                    <div class="status-display">
+                        <div class="status-percentage" id="calcPercentage">0%</div>
+                        <div class="status-text" id="calcStatus">Ready to start</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <form class="assessment-form" id="assessmentForm">
+                <h2 style="color: #1e293b; margin-bottom: 20px;">Risk Assessment</h2>
+            </form>
+
+            <!-- Ongoing Monitoring Section - DEACTIVATED (keep for future integration)
+            Note: This feature requires a separate matrix for proper integration.
+            <div class="monitoring-section">
+                <h3 class="monitoring-header">
+                    <span>📊</span>
+                    Ongoing Monitoring (Optional)
+                </h3>
+                <div class="monitoring-grid">
+                    <div class="monitoring-item">
+                        <label for="fraudAlerts">Fraud/KYT Alerts Generated</label>
+                        <input type="number" id="fraudAlerts" min="0" value="0" onchange="updateProgress()" />
+                        <div class="weight-info">Weight: 1x per alert</div>
+                    </div>
+                    <div class="monitoring-item">
+                        <label for="volumeControls">Trade Volume Control Issues</label>
+                        <input type="number" id="volumeControls" min="0" value="0" onchange="updateProgress()" />
+                        <div class="weight-info">Weight: 5x per issue</div>
+                    </div>
+                    <div class="monitoring-item">
+                        <label for="pepSanctions">PEP/Sanctions/Legal Issues</label>
+                        <input type="number" id="pepSanctions" min="0" value="0" onchange="updateProgress()" />
+                        <div class="weight-info">Weight: 5x per issue</div>
+                    </div>
+                </div>
+            </div>
+            -->
+
+            <button type="button" class="calculate-btn" onclick="calculateRisk()">
+                Calculate Risk Assessment
+            </button>
+
+            <div class="results" id="results">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // KYB Risk Calculator Logic
+        const criteria = {
+            jurisdiction_company: {
+                name: 'Jurisdiction of the Company',
+                blocking: true,
+                xMarkBlocking: true,
+                description: 'Based on incorporation documents and VQF jurisdictional risk table'
+            },
+            director_ubo_citizenship: {
+                name: 'Director / UBO - Citizenship / POA',
+                blocking: true,
+                xMarkBlocking: true,
+                description: 'Based on passport/ID verification, POA documents, and jurisdictional risk'
+            },
+            company_age: {
+                name: 'Age of the Company',
+                blocking: true,
+                xMarkBlocking: true,
+                description: 'Based on registry and incorporation documents'
+            },
+            legal_structure_aml: {
+                name: 'Legal Structure & AML Status',
+                blocking: true,
+                xMarkBlocking: true,
+                description: 'Corporate structure complexity and AML compliance setup'
+            },
+            delivery_channel: {
+                name: 'Delivery Channel Data/Content',
+                blocking: false,
+                xMarkBlocking: false,
+                description: 'Website, application security, and delivery methods'
+            },
+            product_data: {
+                name: 'Product Data',
+                blocking: false,
+                xMarkBlocking: false,
+                description: 'Product compatibility with ramp and legal requirements'
+            },
+            osint_pep_sanctions: {
+                name: 'OSINT & PEP/Sanctions/Adverse Media',
+                blocking: false,
+                xMarkBlocking: false,
+                description: 'Open source intelligence and sanctions screening'
+            },
+            trade_volume: {
+                name: 'Expected Trade Volume',
+                blocking: false,
+                xMarkBlocking: false,
+                description: 'Annual trading volume expectations and projections'
+            },
+            sow_wallet_data: {
+                name: 'SOW and Wallet Data',
+                blocking: true,
+                xMarkBlocking: true,
+                description: 'Source of wealth verification and wallet history'
+            }
+        };
+
+        const riskDescriptions = {
+            low: {
+                jurisdiction_company: 'Low-risk jurisdiction',
+                director_ubo_citizenship: 'Low-risk citizenship, valid POA',
+                company_age: 'More than 2 years',
+                legal_structure_aml: 'Simple 1-tier, proper AML',
+                delivery_channel: 'No risks identified',
+                product_data: 'No risks identified',
+                osint_pep_sanctions: 'No risks identified',
+                trade_volume: '0-150K USD per year',
+                sow_wallet_data: 'No risks identified'
+            },
+            medium: {
+                jurisdiction_company: 'Medium-risk jurisdiction',
+                director_ubo_citizenship: 'Medium-risk citizenship, POA verified',
+                company_age: '1 to 2 years',
+                legal_structure_aml: 'Up to 2 tiers, limited AML',
+                delivery_channel: 'Minor issues identified',
+                product_data: 'Minor issues identified',
+                osint_pep_sanctions: 'Minor issues identified',
+                trade_volume: '150K-200K USD per year',
+                sow_wallet_data: 'Minor issues identified'
+            },
+            high: {
+                jurisdiction_company: 'High-risk jurisdiction',
+                director_ubo_citizenship: 'High-risk citizenship or POA issues',
+                company_age: 'Less than 1 year',
+                legal_structure_aml: 'Above 2-tier, no AML',
+                delivery_channel: 'Major issues identified',
+                product_data: 'Major issues identified',
+                osint_pep_sanctions: 'Major issues identified',
+                trade_volume: 'Above 200K USD per year',
+                sow_wallet_data: 'Major issues identified'
+            }
+        };
+
+        function initializeForm() {
+            const form = document.getElementById('assessmentForm');
+            
+            Object.entries(criteria).forEach(([key, info]) => {
+                const criterionDiv = document.createElement('div');
+                criterionDiv.className = `criterion ${info.blocking ? 'blocking' : ''}`;
+                
+                criterionDiv.innerHTML = `
+                    <div class="criterion-header">
+                        <div>
+                            <div class="criterion-title">${info.name}</div>
+                            <div style="font-size: 0.9em; color: #6b7280; margin-top: 5px;">${info.description}</div>
+                        </div>
+                        ${info.blocking ? '<span class="blocking-badge">Critical</span>' : ''}
+                    </div>
+                    <div class="risk-options">
+                        <div class="risk-option low-risk">
+                            <input type="radio" id="${key}_low" name="${key}" value="low" onchange="updateProgress()">
+                            <label for="${key}_low">
+                                <strong>Low Risk</strong><br>
+                                <small>${riskDescriptions.low[key]}</small>
+                            </label>
+                        </div>
+                        <div class="risk-option medium-risk">
+                            <input type="radio" id="${key}_medium" name="${key}" value="medium" onchange="updateProgress()">
+                            <label for="${key}_medium">
+                                <strong>Medium Risk</strong><br>
+                                <small>${riskDescriptions.medium[key]}</small>
+                            </label>
+                        </div>
+                        <div class="risk-option high-risk">
+                            <input type="radio" id="${key}_high" name="${key}" value="high" onchange="updateProgress()">
+                            <label for="${key}_high">
+                                <strong>High Risk</strong><br>
+                                <small>${riskDescriptions.high[key]}</small>
+                            </label>
+                        </div>
+                    </div>
+                    ${info.xMarkBlocking ? `
+                        <div class="reject-buttons">
+                            <button type="button" class="reject-btn" onclick="handleReject('${key}'); return false;">Reject</button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                form.appendChild(criterionDiv);
+            });
+        }
+
+        function handleReject(criterionKey) {
+            const criterionName = criteria[criterionKey].name;
+            
+            // Show informational alert
+            alert(`REJECT BUTTON CLICKED\n\nCriterion: ${criterionName}\n\nThis indicates HIGH RISK in a Critical criterion. In a real assessment, this would result in application rejection.\n\nThe form remains active for continued testing.`);
+            
+            // Update calculation status to show rejection reason at 100%
+            updateCalculationStatus(100, `REJECT REASON: HIGH RISK in ${criterionName}`, 'blocked');
+            
+            // Prevent any default form behavior
+            return false;
+        }
+
+        function updateProgress() {
+            const totalCriteria = Object.keys(criteria).length;
+            const answeredCriteria = Object.keys(criteria).filter(key => 
+                document.querySelector(`input[name="${key}"]:checked`)
+            ).length;
+            
+            const progress = (answeredCriteria / totalCriteria) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Calculate current score and risk level
+            let initialScore = 0;
+            const startingLevel = document.querySelector('input[name="startingLevel"]:checked')?.value || 'low';
+            let baseScore = 0;
+            if (startingLevel === 'medium') baseScore = 11;
+            else if (startingLevel === 'high') baseScore = 17;
+            initialScore = baseScore;
+            
+            // Add scores for answered criteria
+            Object.keys(criteria).forEach(key => {
+                const selected = document.querySelector(`input[name="${key}"]:checked`);
+                if (selected) {
+                    const level = selected.value;
+                    if (level === 'low') initialScore += 1;
+                    else if (level === 'medium') initialScore += 2;
+                    else if (level === 'high') initialScore += 3;
+                }
+            });
+            
+            // Add monitoring scores - DEACTIVATED (keep for future integration)
+            // const fraudAlerts = parseInt(document.getElementById('fraudAlerts')?.value) || 0;
+            // const volumeControls = parseInt(document.getElementById('volumeControls')?.value) || 0;
+            // const pepSanctions = parseInt(document.getElementById('pepSanctions')?.value) || 0;
+            // const monitoringScore = (fraudAlerts * 1) + (volumeControls * 5) + (pepSanctions * 5);
+            const monitoringScore = 0;
+            
+            // Calculate total score (for blocking threshold)
+            const totalScore = initialScore + monitoringScore;
+            
+            // Determine risk level based on initial score only
+            let riskLevel = '';
+            if (initialScore <= 10) riskLevel = 'Low Risk';
+            else if (initialScore <= 16) riskLevel = 'Medium Risk';
+            else if (initialScore <= 25) riskLevel = 'High Risk';
+            else riskLevel = 'Critical Risk';
+            
+            // Update calculation status based on progress
+            if (answeredCriteria === 0) {
+                updateCalculationStatus(0, 'Ready to start', '');
+            } else if (answeredCriteria === totalCriteria) {
+                let statusText, statusClass;
+                if (totalScore >= 25) {
+                    statusText = `BLOCKED - ${totalScore} total points (${initialScore} + ${monitoringScore} monitoring)`;
+                    statusClass = 'blocked';
+                } else if (initialScore >= 17) {
+                    statusText = `Ready to calculate - ${initialScore} points (${riskLevel}) - HIGH RISK DETECTED`;
+                    statusClass = 'blocked';
+                } else {
+                    statusText = `Ready to calculate - ${initialScore} points (${riskLevel})`;
+                    statusClass = 'complete';
+                }
+                updateCalculationStatus(100, statusText, statusClass);
+            } else {
+                let statusText, statusClass;
+                if (totalScore >= 25) {
+                    statusText = `${answeredCriteria}/${totalCriteria} criteria - BLOCKED (${totalScore} total points)`;
+                    statusClass = 'blocked';
+                } else if (initialScore >= 17) {
+                    statusText = `${answeredCriteria}/${totalCriteria} criteria - ${initialScore} points (${riskLevel}) - HIGH RISK`;
+                    statusClass = 'blocked';
+                } else {
+                    statusText = `${answeredCriteria}/${totalCriteria} criteria - ${initialScore} points (${riskLevel})`;
+                    statusClass = 'calculating';
+                }
+                updateCalculationStatus(progress, statusText, statusClass);
+            }
+        }
+
+        function updateCalculationStatus(percentage, text, status) {
+            const percentageEl = document.getElementById('calcPercentage');
+            const statusEl = document.getElementById('calcStatus');
+            
+            if (percentageEl && statusEl) {
+                percentageEl.textContent = Math.round(percentage) + '%';
+                statusEl.textContent = text;
+                
+                // Remove all status classes
+                statusEl.classList.remove('calculating', 'complete', 'blocked', 'error');
+                
+                // Add appropriate status class
+                if (status) {
+                    statusEl.classList.add(status);
+                }
+            }
+        }
+
+        function updateStartingLevel() {
+            const startingLevel = document.querySelector('input[name="startingLevel"]:checked').value;
+            updateCalculationStatus(0, `Starting from ${startingLevel} risk level`, '');
+        }
+
+        function displayBlockedResults(blockingIssues) {
+            const clientName = document.getElementById('clientName').value || 'Unknown Client';
+            const assessmentBy = document.getElementById('assessmentBy').value || 'Anonymous';
+            const assessmentDate = new Date().toLocaleDateString();
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="results-header">
+                    <div class="results-title">Risk Assessment Results - BLOCKED</div>
+                    <div style="color: #6b7280; margin-bottom: 20px;">
+                        Client: <strong>${clientName}</strong> | 
+                        Assessed by: <strong>${assessmentBy}</strong> | 
+                        Date: <strong>${assessmentDate}</strong>
+                    </div>
+                    <div class="risk-score" style="color: #dc2626;">BLOCKED</div>
+                    <div class="risk-level risk-high">AUTOMATIC REJECTION</div>
+                </div>
+
+                <div class="warning">
+                    <h4>⚠️ AUTOMATIC BLOCKING CONDITIONS DETECTED</h4>
+                    <p style="margin-bottom: 15px;"><strong>The following criteria have X-marks (High Risk) that trigger automatic blocking:</strong></p>
+                    <ul>
+                        ${blockingIssues.map(issue => `<li>High risk detected: ${issue}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="recommendation">
+                    <h3>
+                        <span>🚫</span>
+                        Recommendation: REJECT/BLOCK
+                    </h3>
+                    <p style="margin-bottom: 15px; color: #374151;"><strong>Reason:</strong> Automatic blocking due to high-risk factors in critical areas</p>
+                    <ul>
+                        <li>Assessment cannot proceed with high-risk X-mark criteria</li>
+                        <li>Client fails to meet minimum risk requirements</li>
+                        <li>No further evaluation required</li>
+                    </ul>
+                </div>
+
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="window.print()">🖨️ Print Results</button>
+                    <button class="export-btn" onclick="exportBlockedResults('${clientName}', '${assessmentBy}', ${JSON.stringify(blockingIssues).replace(/"/g, '&quot;')})">💾 Export JSON</button>
+                    <button class="export-btn" onclick="copyBlockedResults('${clientName}', '${assessmentBy}', ${JSON.stringify(blockingIssues).replace(/"/g, '&quot;')})">📋 Copy Results</button>
+                </div>
+            `;
+            
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function exportBlockedResults(clientName, assessmentBy, blockingIssues) {
+            const results = {
+                client_name: clientName,
+                assessment_by: assessmentBy,
+                assessment_date: new Date().toISOString(),
+                status: 'BLOCKED',
+                recommendation: 'REJECT/BLOCK',
+                blocking_issues: blockingIssues,
+                reason: 'Automatic blocking due to high-risk X-mark criteria'
+            };
+            
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `kyb_blocked_assessment_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function copyBlockedResults(clientName, assessmentBy, blockingIssues) {
+            const results = {
+                client_name: clientName,
+                assessment_by: assessmentBy,
+                assessment_date: new Date().toISOString(),
+                status: 'BLOCKED',
+                recommendation: 'REJECT/BLOCK',
+                blocking_issues: blockingIssues,
+                reason: 'Automatic blocking due to high-risk X-mark criteria'
+            };
+            
+            const textResults = JSON.stringify(results, null, 2);
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textResults).then(() => {
+                    alert('Blocked assessment results copied to clipboard!');
+                });
+            } else {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = textResults;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Blocked assessment results copied to clipboard!');
+            }
+        }
+
+
+        // Enhanced Input Validation & Security
+        function validateInputs() {
+            const clientName = document.getElementById('clientName').value.trim();
+            const assessor = document.getElementById('assessmentBy').value.trim();
+            
+            // XSS and injection prevention
+            const dangerousPatterns = /<script|javascript:|data:|vbscript:|onload|onerror|onclick|onmouseover/i;
+            if (dangerousPatterns.test(clientName + assessor)) {
+                showUserFriendlyError('security', 'Invalid characters detected in input fields. Please remove any script tags or special code.');
+                return false;
+            }
+            
+            // Length validation
+            if (clientName.length > 100) {
+                showUserFriendlyError('validation', 'Client name must be under 100 characters.');
+                return false;
+            }
+            
+            if (assessor.length > 100) {
+                showUserFriendlyError('validation', 'Assessor name must be under 100 characters.');
+                return false;
+            }
+            
+            // Monitoring values validation - DEACTIVATED (keep for future integration)
+            // const fraudAlerts = parseInt(document.getElementById('fraudAlerts').value) || 0;
+            // const volumeControls = parseInt(document.getElementById('volumeControls').value) || 0;
+            // const pepSanctions = parseInt(document.getElementById('pepSanctions').value) || 0;
+            //
+            // if (fraudAlerts > 10000 || volumeControls > 1000 || pepSanctions > 1000) {
+            //     showUserFriendlyError('validation', 'Monitoring values seem unreasonably high. Please verify your entries.');
+            //     return false;
+            // }
+            //
+            // if (fraudAlerts < 0 || volumeControls < 0 || pepSanctions < 0) {
+            //     showUserFriendlyError('validation', 'Monitoring values cannot be negative.');
+            //     return false;
+            // }
+            
+            return true;
+        }
+
+        function calculateRisk() {
+            // Show calculating status
+            updateCalculationStatus(0, 'Validating inputs...', 'calculating');
+            
+            // Enhanced validation before calculation
+            if (!validateInputs()) {
+                updateCalculationStatus(0, 'Validation failed', 'error');
+                return;
+            }
+            
+            updateCalculationStatus(20, 'Collecting assessment data...', 'calculating');
+            
+            const scores = {};
+            let allAnswered = true;
+            const missingCriteria = [];
+            
+            Object.keys(criteria).forEach(key => {
+                const selected = document.querySelector(`input[name="${key}"]:checked`);
+                if (selected) {
+                    scores[key] = selected.value;
+                } else {
+                    allAnswered = false;
+                    missingCriteria.push(criteria[key].name);
+                }
+            });
+            
+            if (!allAnswered) {
+                updateCalculationStatus(0, 'Assessment incomplete', 'error');
+                showUserFriendlyError('incomplete', `Please complete the following criteria: ${missingCriteria.join(', ')}`);
+                highlightMissingCriteria(missingCriteria);
+                return;
+            }
+            
+            updateCalculationStatus(40, 'Checking for blocking conditions...', 'calculating');
+            
+            // Check for X-mark (high risk) blocking conditions first
+            let xMarkBlockingIssues = [];
+            Object.entries(scores).forEach(([key, level]) => {
+                if (criteria[key].xMarkBlocking && level === 'high') {
+                    xMarkBlockingIssues.push(criteria[key].name);
+                }
+            });
+            
+            if (xMarkBlockingIssues.length > 0) {
+                updateCalculationStatus(100, 'BLOCKED - High risk factors detected', 'blocked');
+                displayBlockedResults(xMarkBlockingIssues);
+                return;
+            }
+            
+            updateCalculationStatus(60, 'Calculating risk scores...', 'calculating');
+            
+            // Get starting level
+            const startingLevel = document.querySelector('input[name="startingLevel"]:checked').value;
+            
+            // Auto-save progress before calculation
+            saveProgress();
+            
+            let initialScore = 0;
+            let blockingIssues = [];
+            
+            // Calculate score with starting level baseline
+            let baseScore = 0;
+            if (startingLevel === 'medium') baseScore = 11;
+            else if (startingLevel === 'high') baseScore = 17;
+            initialScore = baseScore;
+            
+            Object.entries(scores).forEach(([key, level]) => {
+                const riskValues = { low: 1, medium: 2, high: 3 };
+                initialScore += riskValues[level];
+                
+                // Note: blocking logic is now handled by xMarkBlocking above
+                if (criteria[key].blocking && level === 'high') {
+                    blockingIssues.push(criteria[key].name);
+                }
+            });
+            
+            updateCalculationStatus(80, 'Determining risk level...', 'calculating');
+            
+            // Determine risk level based on total score (regardless of starting level)
+            let riskLevel, flatRate;
+            if (initialScore <= 10) {
+                riskLevel = 'low';
+                flatRate = 10;
+            } else if (initialScore <= 16) {
+                riskLevel = 'medium';
+                flatRate = 11;
+            } else if (initialScore <= 25) {
+                riskLevel = 'high';
+                flatRate = 17;
+            } else {
+                // Above 25 is automatically blocked
+                riskLevel = 'blocked';
+                flatRate = 25;
+            }
+            
+            updateCalculationStatus(90, 'Finalizing assessment...', 'calculating');
+
+            // Ongoing Monitoring - DEACTIVATED (keep for future integration)
+            // const fraudAlerts = parseInt(document.getElementById('fraudAlerts').value) || 0;
+            // const volumeControls = parseInt(document.getElementById('volumeControls').value) || 0;
+            // const pepSanctions = parseInt(document.getElementById('pepSanctions').value) || 0;
+            // const ongoingScore = (fraudAlerts * 1) + (volumeControls * 5) + (pepSanctions * 5);
+            // const monitoringBlock = ongoingScore >= 25;
+
+            const ongoingScore = 0;
+            const monitoringBlock = false;
+            
+            const overallScore = flatRate + ongoingScore;
+            
+            updateCalculationStatus(100, 'Calculation complete', 'complete');
+            
+            let recommendation = getRecommendation(riskLevel, blockingIssues, monitoringBlock, overallScore, startingLevel);
+            
+            displayResults({
+                initialScore,
+                riskLevel,
+                flatRate,
+                ongoingScore,
+                overallScore,
+                blockingIssues,
+                monitoringBlock,
+                recommendation,
+                startingLevel,
+                xMarkBlockingIssues: []
+            });
+        }
+        
+        function getRecommendation(riskLevel, blockingIssues, monitoringBlock, overallScore) {
+            if (blockingIssues.length > 0 || monitoringBlock || overallScore >= 25) {
+                return {
+                    action: 'REJECT/BLOCK',
+                    reason: 'Critical risk factors present',
+                    details: blockingIssues.length > 0 ? blockingIssues : ['Monitoring threshold exceeded'],
+                    color: 'risk-high'
+                };
+            }
+            
+            if (riskLevel === 'high') {
+                return {
+                    action: 'ENHANCED DUE DILIGENCE',
+                    reason: 'High risk profile requires additional scrutiny',
+                    details: ['Comprehensive documentation required', 'Frequent monitoring needed', 'Senior approval required'],
+                    color: 'risk-high'
+                };
+            } else if (riskLevel === 'medium') {
+                return {
+                    action: 'STANDARD DUE DILIGENCE',
+                    reason: 'Medium risk profile',
+                    details: ['Standard documentation required', 'Regular monitoring', 'Standard approval process'],
+                    color: 'risk-medium'
+                };
+            } else {
+                return {
+                    action: 'SIMPLIFIED DUE DILIGENCE',
+                    reason: 'Low risk profile',
+                    details: ['Basic documentation sufficient', 'Routine monitoring', 'Streamlined approval'],
+                    color: 'risk-low'
+                };
+            }
+        }
+        
+        
+        function displayResults(results) {
+            const clientName = document.getElementById('clientName').value || 'Unknown Client';
+            const assessmentBy = document.getElementById('assessmentBy').value || 'Anonymous';
+            const assessmentDate = new Date().toLocaleDateString();
+            
+            const oddRequirements = {
+                low: { agreement: '3 years', frequency: '3 years' },
+                medium: { agreement: '2 years', frequency: '2 years' },
+                high: { agreement: '1 year', frequency: '1 year' }
+            };
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="results-header">
+                    <div class="results-title">Risk Assessment Results</div>
+                    <div style="color: #6b7280; margin-bottom: 20px;">
+                        Client: <strong>${clientName}</strong> | 
+                        Assessed by: <strong>${assessmentBy}</strong> | 
+                        Date: <strong>${assessmentDate}</strong>
+                    </div>
+                    <div class="risk-score">${results.overallScore}</div>
+                    <div class="risk-level ${results.recommendation.color}">${results.riskLevel.toUpperCase()} RISK</div>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>Initial Score</h3>
+                        <div class="result-value">${results.initialScore}</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Flat Rate</h3>
+                        <div class="result-value">${results.flatRate}</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Monitoring Score</h3>
+                        <div class="result-value">${results.ongoingScore}</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Overall Score</h3>
+                        <div class="result-value">${results.overallScore}</div>
+                    </div>
+                </div>
+
+                ${results.blockingIssues.length > 0 || results.monitoringBlock ? `
+                <div class="warning">
+                    <h4>⚠️ BLOCKING ISSUES IDENTIFIED</h4>
+                    <ul>
+                        ${results.blockingIssues.map(issue => `<li>High risk: ${issue}</li>`).join('')}
+                        ${results.monitoringBlock ? '<li>Monitoring threshold exceeded - immediate blocking required</li>' : ''}
+                    </ul>
+                </div>
+                ` : ''}
+
+                <div class="recommendation">
+                    <h3>
+                        <span>${results.recommendation.action === 'REJECT/BLOCK' ? '🚫' : results.recommendation.action.includes('ENHANCED') ? '🔍' : results.recommendation.action.includes('STANDARD') ? '📋' : '✅'}</span>
+                        Recommendation: ${results.recommendation.action}
+                    </h3>
+                    <p style="margin-bottom: 15px; color: #374151;"><strong>Reason:</strong> ${results.recommendation.reason}</p>
+                    <ul>
+                        ${results.recommendation.details.map(detail => `<li>${detail}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="recommendation">
+                    <h3>📅 ODD Requirements</h3>
+                    <ul>
+                        <li>Service Agreement Duration: ${oddRequirements[results.riskLevel].agreement}</li>
+                        <li>ODD Review Frequency: ${oddRequirements[results.riskLevel].frequency}</li>
+                    </ul>
+                </div>
+
+                <div class="export-buttons">
+                    <button class="export-btn" onclick="window.print()">🖨️ Print Results</button>
+                    <button class="export-btn" onclick="exportToJSON()">💾 Export JSON</button>
+                    <button class="export-btn" onclick="copyResults()">📋 Copy Results</button>
+                </div>
+            `;
+            
+            resultsDiv.classList.add('show');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function exportToJSON() {
+            const results = collectAllData();
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `kyb_assessment_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function copyResults() {
+            const results = collectAllData();
+            const textResults = JSON.stringify(results, null, 2);
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textResults).then(() => {
+                    alert('Results copied to clipboard!');
+                });
+            } else {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = textResults;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Results copied to clipboard!');
+            }
+        }
+
+        function collectAllData() {
+            const scores = {};
+            Object.keys(criteria).forEach(key => {
+                const selected = document.querySelector(`input[name="${key}"]:checked`);
+                if (selected) {
+                    scores[key] = selected.value;
+                }
+            });
+
+            return {
+                client_name: document.getElementById('clientName').value,
+                assessment_by: document.getElementById('assessmentBy').value,
+                assessment_date: new Date().toISOString(),
+                initial_scores: scores
+                // Monitoring scores - DEACTIVATED (keep for future integration)
+                // monitoring_scores: {
+                //     fraud_alerts: parseInt(document.getElementById('fraudAlerts').value) || 0,
+                //     volume_controls: parseInt(document.getElementById('volumeControls').value) || 0,
+                //     pep_sanctions: parseInt(document.getElementById('pepSanctions').value) || 0
+                // }
+            };
+        }
+
+        // Enhanced Error Handling System
+        function showUserFriendlyError(type, message) {
+            const modal = document.createElement('div');
+            modal.className = 'error-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-labelledby', 'error-title');
+            modal.setAttribute('aria-describedby', 'error-message');
+            
+            modal.innerHTML = `
+                <div class="error-content">
+                    <h3 id="error-title" class="error-title">⚠️ ${getErrorTitle(type)}</h3>
+                    <p id="error-message" class="error-message">${message}</p>
+                    <button class="error-close" onclick="closeErrorModal(this)" aria-label="Close error dialog">
+                        Got it
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modal.querySelector('.error-close').focus();
+        }
+
+        function getErrorTitle(type) {
+            const titles = {
+                incomplete: 'Assessment Incomplete',
+                validation: 'Input Validation Error',
+                security: 'Security Warning',
+                storage: 'Storage Error'
+            };
+            return titles[type] || 'Error';
+        }
+
+        function closeErrorModal(button) {
+            const modal = button.closest('.error-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function highlightMissingCriteria(missingCriteria) {
+            // Remove existing highlights
+            document.querySelectorAll('.missing-highlight').forEach(el => {
+                el.classList.remove('missing-highlight');
+            });
+            
+            // Add highlights to missing criteria
+            missingCriteria.forEach(criterionName => {
+                Object.entries(criteria).forEach(([key, info]) => {
+                    if (info.name === criterionName) {
+                        const criterionElement = document.querySelector(`input[name="${key}"]`).closest('.criterion');
+                        if (criterionElement) {
+                            criterionElement.classList.add('missing-highlight');
+                        }
+                    }
+                });
+            });
+            
+            // Scroll to first missing criterion
+            const firstMissing = document.querySelector('.missing-highlight');
+            if (firstMissing) {
+                firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Auto-Save & Data Persistence System
+        let autoSaveTimer;
+        const AUTO_SAVE_DELAY = 2000; // 2 seconds
+
+        function saveProgress() {
+            const data = collectAllData();
+            const timestamp = new Date().toISOString();
+            
+            const saveData = {
+                ...data,
+                saved_at: timestamp,
+                version: '1.0'
+            };
+            
+            try {
+                localStorage.setItem('kyb_assessment_draft', JSON.stringify(saveData));
+                showSaveIndicator('✅ Progress saved', false);
+            } catch (error) {
+                console.warn('Auto-save failed:', error);
+                showSaveIndicator('⚠️ Save failed - storage full', true);
+            }
+        }
+
+        function autoSave() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(saveProgress, AUTO_SAVE_DELAY);
+        }
+
+        function showSaveIndicator(message, isError = false) {
+            // Remove existing indicator
+            const existing = document.querySelector('.save-indicator');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const indicator = document.createElement('div');
+            indicator.className = `save-indicator ${isError ? 'error' : ''}`;
+            indicator.textContent = message;
+            indicator.setAttribute('aria-live', 'polite');
+            
+            document.body.appendChild(indicator);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (indicator.parentNode) {
+                    indicator.remove();
+                }
+            }, 3000);
+        }
+
+        function recoverDraft() {
+            try {
+                const saved = localStorage.getItem('kyb_assessment_draft');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    const savedDate = new Date(data.saved_at).toLocaleString();
+                    
+                    if (confirm(`Recover assessment saved on ${savedDate}?`)) {
+                        loadSavedData(data);
+                        showSaveIndicator('✅ Draft recovered', false);
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not recover saved data:', error);
+            }
+        }
+
+        function loadSavedData(data) {
+            // Load client information
+            if (data.client_name) {
+                document.getElementById('clientName').value = data.client_name;
+            }
+            if (data.assessment_by) {
+                document.getElementById('assessmentBy').value = data.assessment_by;
+            }
+            
+            // Load criteria selections
+            if (data.initial_scores) {
+                Object.entries(data.initial_scores).forEach(([key, value]) => {
+                    const radio = document.querySelector(`input[name="${key}"][value="${value}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                    }
+                });
+            }
+            
+            // Load monitoring scores - DEACTIVATED (keep for future integration)
+            // if (data.monitoring_scores) {
+            //     document.getElementById('fraudAlerts').value = data.monitoring_scores.fraud_alerts || 0;
+            //     document.getElementById('volumeControls').value = data.monitoring_scores.volume_controls || 0;
+            //     document.getElementById('pepSanctions').value = data.monitoring_scores.pep_sanctions || 0;
+            // }
+            
+            // Update progress bar
+            updateProgress();
+        }
+
+        function clearDraft() {
+            try {
+                localStorage.removeItem('kyb_assessment_draft');
+            } catch (error) {
+                console.warn('Could not clear draft:', error);
+            }
+        }
+
+        // Cross-Browser Compatibility Support
+        function addCompatibilitySupport() {
+            // Object.entries polyfill for IE11
+            if (!Object.entries) {
+                Object.entries = function(obj) {
+                    var ownProps = Object.keys(obj);
+                    var i = ownProps.length;
+                    var resArray = new Array(i);
+                    while (i--) {
+                        resArray[i] = [ownProps[i], obj[ownProps[i]]];
+                    }
+                    return resArray;
+                };
+            }
+            
+            // Array.from polyfill
+            if (!Array.from) {
+                Array.from = function(arrayLike) {
+                    return Array.prototype.slice.call(arrayLike);
+                };
+            }
+        }
+
+        // Accessibility Enhancements
+        function improveAccessibility() {
+            // Add skip link
+            const skipLink = document.createElement('a');
+            skipLink.href = '#main-content';
+            skipLink.className = 'skip-link';
+            skipLink.textContent = 'Skip to main content';
+            skipLink.setAttribute('aria-label', 'Skip to main content');
+            document.body.insertBefore(skipLink, document.body.firstChild);
+            
+            // Add main content ID
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.id = 'main-content';
+                mainContent.setAttribute('role', 'main');
+            }
+            
+            // Add aria labels to form sections
+            const form = document.getElementById('assessmentForm');
+            if (form) {
+                form.setAttribute('aria-label', 'KYB Risk Assessment Form');
+            }
+            
+            // Add aria labels to monitoring section
+            const monitoringSection = document.querySelector('.monitoring-section');
+            if (monitoringSection) {
+                monitoringSection.setAttribute('aria-label', 'Ongoing Monitoring Scores');
+            }
+        }
+
+        // Initialize Enhanced Application
+        document.addEventListener('DOMContentLoaded', function() {
+            addCompatibilitySupport();
+            initializeForm();
+            improveAccessibility();
+            
+            // Auto-save setup
+            document.addEventListener('change', autoSave);
+            document.addEventListener('input', autoSave);
+            
+            // Recovery check
+            setTimeout(recoverDraft, 1000);
+            
+            // Clear draft on successful calculation
+            const originalCalculateRisk = calculateRisk;
+            window.calculateRisk = function() {
+                originalCalculateRisk();
+                // Clear draft after successful calculation
+                setTimeout(clearDraft, 1000);
+            };
+        });
+    </script>
+</body>
+</html>
