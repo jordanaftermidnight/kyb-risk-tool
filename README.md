@@ -52,16 +52,8 @@ KYB-Risk-Assessment-tool/
 ├── KYB Risk Assessment Tool.html    # Main application
 ├── README.md                        # Project overview
 ├── QUICK_START_GUIDE.md            # User instructions
+├── CHANGELOG_v1.2.md               # Version 1.2 change log
 ├── LICENSE                         # Internal use license
-├── docs/                           # Documentation
-│   ├── enhancement_roadmap.md      # Development roadmap
-│   ├── final_test_report.md        # Testing documentation
-│   └── ENHANCEMENT_COMPLETE.md     # Feature completion report
-├── tests/                          # Test suite
-│   ├── test_kyb_html.js           # Core logic tests
-│   ├── enhanced_test_suite.js      # Enhancement validation
-│   ├── error_handling_test.js      # Error handling tests
-│   └── browser_test_kyb.html       # Browser testing interface
 └── assets/                         # Source files
     ├── kyb_risk_calculator.py      # Original Python implementation
     └── html_generator_script.py    # HTML generation script
@@ -113,21 +105,14 @@ The ongoing monitoring feature has been deactivated in v1.2 to allow for proper 
 
 When reactivated, this feature will require a separate risk matrix and integration documentation.
 
-## Development
-
-### Testing
-Run the comprehensive test suite:
-- `test_kyb_html.js` - Core functionality tests
-- `enhanced_test_suite.js` - Enhancement validation
-- `error_handling_test.js` - Error handling verification
-
-### Version History
+## Version History
 - **v1.2** (November 2025) - Content and integration updates:
   - Changed "Initial Risk Assessment" to "Risk Assessment" across all interfaces
   - Added POA (Power of Attorney) verification to Director / UBO - Citizenship criterion
   - Updated risk descriptions to include POA references in all risk levels
   - Deactivated Ongoing Monitoring module (code preserved for future integration)
   - Added monitoring framework comments for future separate matrix integration
+  - Cleaned up repository: removed test files and old documentation
   - Updated all documentation to reflect changes
 - **v1.1** (September 2025) - Major enhancements:
   - Added High Risk starting level option (17-point baseline)
@@ -142,7 +127,7 @@ Run the comprehensive test suite:
 
 For technical issues or methodology questions:
 - Contact the development team
-- Review documentation in `/docs` folder
+- Review the QUICK_START_GUIDE.md for detailed usage instructions
 - Check browser console for error messages (F12)
 
 ## Important Notes
